@@ -1,0 +1,140 @@
+{
+  "Set variable (number)": {
+    "prefix": "setn",
+    "body": ["set ${1:varname} as number to ${2:0}"],
+    "description": "Declare a numeric variable"
+  },
+  "Set variable (text)": {
+    "prefix": "sett",
+    "body": ["set ${1:varname} as text to \"${2:value}\""],
+    "description": "Declare a text variable"
+  },
+  "Print": {
+    "prefix": "pr",
+    "body": ["print \"${1:message}\""],
+    "description": "Print a message"
+  },
+  "If/else block": {
+    "prefix": "ifel",
+    "body": [
+      "if ${1:condition} then",
+      "    ${2:# body}",
+      "else",
+      "    ${3:# else body}",
+      "end"
+    ],
+    "description": "If/else block"
+  },
+  "Repeat N times": {
+    "prefix": "rep",
+    "body": [
+      "repeat ${1:10} times",
+      "    ${2:# body}",
+      "end"
+    ],
+    "description": "Repeat loop"
+  },
+  "For each row in CSV": {
+    "prefix": "foreach",
+    "body": [
+      "for each row in \"${1:data.csv}\" do",
+      "    ${2:# body}",
+      "end"
+    ],
+    "description": "Iterate rows of a CSV file"
+  },
+  "Define task": {
+    "prefix": "task",
+    "body": [
+      "define task ${1:taskname} do",
+      "    ${2:# body}",
+      "end"
+    ],
+    "description": "Define a reusable task"
+  },
+  "Define task with params": {
+    "prefix": "taskp",
+    "body": [
+      "define task ${1:taskname} expects ${2:param1} do",
+      "    ${3:# body}",
+      "end"
+    ],
+    "description": "Define a task with parameters"
+  },
+  "Match statement": {
+    "prefix": "match",
+    "body": [
+      "match ${1:variable}",
+      "when \"${2:value1}\" then",
+      "    ${3:# body}",
+      "when \"${4:value2}\" then",
+      "    ${5:# body}",
+      "else",
+      "    ${6:# default}",
+      "end"
+    ],
+    "description": "Match/switch on a value"
+  },
+  "Try/catch block": {
+    "prefix": "trycatch",
+    "body": [
+      "try",
+      "    ${1:# body}",
+      "catch ${2:errvar}",
+      "    ${3:# error handling}",
+      "end"
+    ],
+    "description": "Try/catch error handling"
+  },
+  "Show CSV with filter": {
+    "prefix": "show",
+    "body": [
+      "show all rows from \"${1:data.csv}\" where ${2:field} is greater than ${3:0}"
+    ],
+    "description": "Show filtered CSV rows"
+  },
+  "Import module": {
+    "prefix": "import",
+    "body": ["import \"${1:module.esql}\""],
+    "description": "Import another esql file"
+  },
+  "Fetch URL": {
+    "prefix": "fetch",
+    "body": ["fetch \"${1:https://example.com}\" into ${2:result}"],
+    "description": "Fetch a URL into a variable"
+  },
+  "Write to file": {
+    "prefix": "write",
+    "body": ["write \"${1:content}\" to \"${2:file.txt}\""],
+    "description": "Write text to a file"
+  },
+  "Define constant": {
+    "prefix": "const",
+    "body": ["define constant ${1:NAME} as \"${2:value}\""],
+    "description": "Define a named constant"
+  },
+  "Test block": {
+    "prefix": "test",
+    "body": [
+      "test \"${1:test name}\" do",
+      "    ${2:# assertions}",
+      "    assert ${3:condition} with \"${4:message}\"",
+      "end"
+    ],
+    "description": "Define a test case"
+  },
+  "Log info": {
+    "prefix": "log",
+    "body": ["log info \"${1:message}\""],
+    "description": "Log an informational message"
+  },
+  "While loop": {
+    "prefix": "while",
+    "body": [
+      "while ${1:condition} do",
+      "    ${2:# body}",
+      "end"
+    ],
+    "description": "While loop"
+  }
+}

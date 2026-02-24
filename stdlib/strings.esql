@@ -1,0 +1,101 @@
+# English-SQL Standard Library — strings module
+# Import with: import "stdlib/strings.esql"
+#
+# Common string utilities.  Results are stored in named variables so callers
+# can inspect them after run task returns.
+
+# ---------------------------------------------------------------------------
+# str_is_empty: set str_empty_result to true if s is ""
+# ---------------------------------------------------------------------------
+define task str_is_empty expects s do
+    if s is equal to "" then
+        set str_empty_result as bool to true
+    else
+        set str_empty_result as bool to false
+    end
+end
+
+# ---------------------------------------------------------------------------
+# str_starts_with: set str_starts_result to true if s starts with prefix
+# Usage: run task str_starts_with with "hello world" and "hello"
+# ---------------------------------------------------------------------------
+define task str_starts_with expects s and prefix do
+    set str_plen as number to length of prefix
+    set str_head as text to substr of s from 0 length str_plen
+    if str_head is equal to prefix then
+        set str_starts_result as bool to true
+    else
+        set str_starts_result as bool to false
+    end
+end
+
+# ---------------------------------------------------------------------------
+# str_ends_with: set str_ends_result to true if s ends with suffix
+# ---------------------------------------------------------------------------
+define task str_ends_with expects s and suffix do
+    set str_slen as number to length of s
+    set str_suflen as number to length of suffix
+    set str_start as number to str_slen minus str_suflen
+    set str_tail as text to substr of s from str_start length str_suflen
+    if str_tail is equal to suffix then
+        set str_ends_result as bool to true
+    else
+        set str_ends_result as bool to false
+    end
+end
+
+# ---------------------------------------------------------------------------
+# str_repeat: repeat a string n times; result in str_repeat_result
+# ---------------------------------------------------------------------------
+define task str_repeat expects s and n do
+    set str_repeat_result as text to ""
+    set str_repeat_i as number to 0
+    while str_repeat_i is less than n do
+        set str_repeat_result as text to str_repeat_result plus s
+        set str_repeat_i as number to str_repeat_i plus 1
+    end
+end
+
+# ---------------------------------------------------------------------------
+# str_pad_left: left-pad s to at least width chars with padchar
+# Result in str_pad_result
+# ---------------------------------------------------------------------------
+define task str_pad_left expects s and width and padchar do
+    set str_pad_result as text to s
+    set str_curlen as number to length of s
+    while str_curlen is less than width do
+        set str_pad_result as text to padchar plus str_pad_result
+        set str_curlen as number to str_curlen plus 1
+    end
+end
+
+# ---------------------------------------------------------------------------
+# str_truncate: shorten s to max_len chars + "…" if longer
+# Result in str_trunc_result
+# ---------------------------------------------------------------------------
+define task str_truncate expects s and max_len do
+    set str_slen as number to length of s
+    if str_slen is less than max_len plus 1 then
+        set str_trunc_result as text to s
+    else
+        set str_trunc_result as text to substr of s from 0 length max_len
+        set str_trunc_result as text to str_trunc_result plus "…"
+    end
+end
+
+# ---------------------------------------------------------------------------
+# str_count_char: count occurrences of single-char needle in s
+# Result in str_count_result
+# ---------------------------------------------------------------------------
+define task str_count_char expects s and needle do
+    set str_count_result as number to 0
+    set str_count_i as number to 0
+    set str_slen2 as number to length of s
+    while str_count_i is less than str_slen2 do
+        set str_ch as text to substr of s from str_count_i length 1
+        if str_ch is equal to needle then
+            set str_count_result as number to str_count_result plus 1
+        end
+        set str_count_i as number to str_count_i plus 1
+    end
+end

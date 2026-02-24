@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English-SQL Playground</title>
+<style>
+  :root {
+    --bg: #1e1e2e;
+    --bg2: #181825;
+    --bg3: #313244;
+    --fg: #cdd6f4;
+    --accent: #89b4fa;
+    --green: #a6e3a1;
+    --red: #f38ba8;
+    --yellow: #f9e2af;
+    --gray: #6c7086;
+    --border: #45475a;
+    --radius: 6px;
+    --font-code: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-code); font-size: 14px; height: 100dvh; display: flex; flex-direction: column; }
+
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 1.05rem; color: var(--accent); font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
+  header h1 span { color: var(--fg); font-weight: 400; }
+
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+  label { color: var(--gray); font-size: 12px; }
+  select, input[type=text] {
+    background: var(--bg3); color: var(--fg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 4px 8px; font-family: var(--font-code); font-size: 13px;
+    outline: none; cursor: pointer;
+  }
+  select:focus { border-color: var(--accent); }
+
+  .btn {
+    background: var(--accent); color: var(--bg2); border: none; border-radius: var(--radius);
+    padding: 5px 16px; font-family: var(--font-code); font-size: 13px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    transition: opacity .15s;
+  }
+  .btn:hover { opacity: .85; }
+  .btn.secondary { background: var(--bg3); color: var(--fg); border: 1px solid var(--border); font-weight: 500; }
+  .btn.secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.red { background: var(--red); }
+  .btn.green { background: var(--green); }
+
+  /* ── layout ── */
+  .workspace {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0;
+  }
+  @media (max-width: 700px) {
+    .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  }
+
+  .pane { display: flex; flex-direction: column; min-height: 0; }
+  .pane-header {
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    padding: 5px 14px; font-size: 12px; color: var(--gray);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .pane-header strong { color: var(--fg); font-size: 13px; }
+
+  #editor-pane { border-right: 1px solid var(--border); }
+  #editor-wrap { flex: 1; overflow: hidden; position: relative; }
+
+  /* CodeMirror 6 host */
+  #cm-editor { height: 100%; overflow: auto; }
+  .cm-editor { height: 100% !important; }
+  .cm-scroller { font-family: var(--font-code) !important; font-size: 13px; line-height: 1.55; overflow: auto; }
+
+  /* output */
+  #output-wrap { flex: 1; overflow: auto; padding: 14px; line-height: 1.65; }
+  #output-wrap pre { white-space: pre-wrap; word-break: break-all; }
+  .out-success pre { color: var(--green); }
+  .out-error pre { color: var(--red); }
+  .out-neutral pre { color: var(--fg); }
+
+  /* status bar */
+  #status-bar {
+    background: var(--bg2); border-top: 1px solid var(--border);
+    padding: 4px 14px; font-size: 11px; color: var(--gray);
+    display: flex; gap: 14px;
+  }
+  #status-bar span { white-space: nowrap; }
+  #status-time { margin-left: auto; }
+
+  /* spinner */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner { display: inline-block; width: 13px; height: 13px; border: 2px solid var(--bg3); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; }
+
+  /* inline error markers */
+  .cm-errorGutter { width: 12px; background: var(--red); border-radius: 50%; display: inline-block; height: 12px; }
+  .diagnostic-line { color: var(--red); }
+  .diagnostic-line .loc { color: var(--yellow); margin-right: 8px; }
+</style>
+
+<!-- CodeMirror 6 from esm.sh CDN (zero install) -->
+<script type="importmap">
+{
+  "imports": {
+    "codemirror": "https://esm.sh/codemirror@6.0.1",
+    "@codemirror/state": "https://esm.sh/@codemirror/state@6.4.1",
+    "@codemirror/view": "https://esm.sh/@codemirror/view@6.28.0",
+    "@codemirror/lang-javascript": "https://esm.sh/@codemirror/lang-javascript@6.2.2",
+    "@codemirror/theme-one-dark": "https://esm.sh/@codemirror/theme-one-dark@6.1.2",
+    "@codemirror/commands": "https://esm.sh/@codemirror/commands@6.6.0",
+    "@codemirror/language": "https://esm.sh/@codemirror/language@6.10.2",
+    "@codemirror/autocomplete": "https://esm.sh/@codemirror/autocomplete@6.18.1",
+    "@lezer/highlight": "https://esm.sh/@lezer/highlight@1.2.0"
+  }
+}
+</script>
+</head>
+<body>
+
+<header>
+  <h1>English<span>-SQL</span> Playground</h1>
+  <div class="controls">
+    <label for="sel-mode">Mode</label>
+    <select id="sel-mode">
+      <option value="default">default</option>
+      <option value="beginner">beginner</option>
+      <option value="strict">strict</option>
+    </select>
+
+    <label for="sel-target">Target</label>
+    <select id="sel-target">
+      <option value="c">C</option>
+      <option value="cpp">C++</option>
+      <option value="rust">Rust</option>
+    </select>
+
+    <button class="btn secondary" id="btn-fmt" title="Format code (Alt+Shift+F)">&#9025; Format</button>
+    <button class="btn secondary" id="btn-check" title="Type-check only (Ctrl+Shift+K)">&#10003; Check</button>
+    <button class="btn green" id="btn-run" title="Run (Ctrl+Enter)">&#9654; Run</button>
+    <button class="btn secondary" id="btn-share" title="Share URL">&#128279; Share</button>
+    <button class="btn secondary" id="btn-clear" title="Clear output">&#10005;</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <div class="pane" id="editor-pane">
+    <div class="pane-header">
+      <strong>editor</strong>
+      <span id="editor-status" style="margin-left:auto"></span>
+    </div>
+    <div id="editor-wrap">
+      <div id="cm-editor"></div>
+    </div>
+  </div>
+
+  <div class="pane" id="output-pane">
+    <div class="pane-header">
+      <strong>output</strong>
+      <span id="spinner"></span>
+    </div>
+    <div id="output-wrap"><div id="output-content" class="out-neutral"><pre>Press Ctrl+Enter or &#9654; Run to run your code.</pre></div></div>
+  </div>
+</div>
+
+<div id="status-bar">
+  <span id="status-msg">ready</span>
+  <span id="status-time"></span>
+</div>
+
+<script type="module">
+import { EditorView, keymap, lineNumbers, drawSelection, highlightActiveLineGutter, highlightSpecialChars } from "@codemirror/view";
+import { EditorState, Compartment } from "@codemirror/state";
+import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+import { syntaxHighlighting, defaultHighlightStyle, bracketMatching, indentOnInput, foldGutter } from "@codemirror/language";
+import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
+import { oneDark } from "@codemirror/theme-one-dark";
+
+// ── Minimal English-SQL syntax highlighting via simple tokenizer ──
+import { tags as t } from "@lezer/highlight";
+import { HighlightStyle } from "@codemirror/language";
+import { StreamLanguage } from "@codemirror/language";
+
+const KEYWORDS = new Set([
+  "set","to","print","show","ask","if","else","end","then","do","while",
+  "repeat","times","for","each","in","task","return","match","when","other",
+  "import","from","try","catch","throw","assert","log","type","const",
+  "and","or","not","is","as","true","false","null","test","select","where",
+  "order","by","group","having","join","on","limit","into","insert","update",
+  "delete","create","drop","table","database","use","fetch","write","read",
+  "exists","contains","between","like","regex","sleep","run","with"
+]);
+
+const esqlStream = StreamLanguage.define({
+  token(stream) {
+    if (stream.match(/^\s+/)) return null; // whitespace
+    if (stream.match(/^#.*/)) return "comment";
+    if (stream.match(/^"(?:[^"\\]|\\.)*"/)) return "string";
+    if (stream.match(/^'(?:[^'\\]|\\.)*'/)) return "string";
+    if (stream.match(/^-?\d+(\.\d+)?/)) return "number";
+    if (stream.match(/^[a-zA-Z_][a-zA-Z0-9_]*/)) {
+      const word = stream.current();
+      if (KEYWORDS.has(word.toLowerCase())) return "keyword";
+      return "variableName";
+    }
+    if (stream.match(/^[+\-*/%^=<>!&|]+/)) return "operator";
+    stream.next();
+    return null;
+  }
+});
+
+const esqlHighlight = HighlightStyle.define([
+  { tag: t.keyword,        color: "#89b4fa", fontWeight: "bold" },
+  { tag: t.comment,        color: "#6c7086", fontStyle: "italic" },
+  { tag: t.string,         color: "#a6e3a1" },
+  { tag: t.number,         color: "#fab387" },
+  { tag: t.variableName,   color: "#cdd6f4" },
+  { tag: t.operator,       color: "#89dceb" },
+]);
+
+// ── default starter code ──
+const STARTER = `# English-SQL Playground
+# Press Ctrl+Enter to run
+
+set name to "World"
+print "Hello, {name}!"
+
+set nums to [1, 2, 3, 4, 5]
+set total to 0
+
+for each n in nums do
+  set total to total + n
+end
+
+print "Sum of nums: {total}"
+
+task greet with person do
+  return "Hello from task, {person}!"
+end
+
+set msg to greet("Playground")
+print msg
+`;
+
+// ── restore code from URL hash ──
+function getInitialCode() {
+  try {
+    const hash = location.hash.slice(1);
+    if (hash) return decodeURIComponent(atob(hash));
+  } catch {}
+  return STARTER;
+}
+
+// ── build CodeMirror editor ──
+const view = new EditorView({
+  state: EditorState.create({
+    doc: getInitialCode(),
+    extensions: [
+      oneDark,
+      lineNumbers(),
+      highlightActiveLineGutter(),
+      highlightSpecialChars(),
+      history(),
+      foldGutter(),
+      drawSelection(),
+      indentOnInput(),
+      bracketMatching(),
+      closeBrackets(),
+      esqlStream,
+      syntaxHighlighting(esqlHighlight),
+      keymap.of([
+        ...closeBracketsKeymap,
+        ...defaultKeymap,
+        ...historyKeymap,
+        indentWithTab,
+        { key: "Ctrl-Enter", run: () => { runCode(); return true; } },
+        { key: "Alt-Shift-f", run: () => { fmtCode(); return true; } },
+        { key: "Ctrl-Shift-k", run: () => { checkCode(); return true; } },
+      ]),
+      EditorView.lineWrapping,
+    ]
+  }),
+  parent: document.getElementById("cm-editor")
+});
+
+// ── helpers ──
+function getCode() { return view.state.doc.toString(); }
+function setCode(code) {
+  view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: code } });
+}
+function setStatus(msg) { document.getElementById("status-msg").textContent = msg; }
+function setTime(ms) { document.getElementById("status-time").textContent = ms ? `${ms}ms` : ""; }
+
+function showOutput(text, kind) {
+  const wrap = document.getElementById("output-content");
+  wrap.className = `out-${kind}`;
+  wrap.innerHTML = "";
+  const pre = document.createElement("pre");
+  pre.textContent = text || "(no output)";
+  wrap.appendChild(pre);
+}
+
+function setSpinner(on) {
+  const el = document.getElementById("spinner");
+  el.innerHTML = on ? '<span class="spinner"></span>' : "";
+}
+
+function setBtns(disabled) {
+  for (const id of ["btn-run","btn-check","btn-fmt"]) {
+    document.getElementById(id).disabled = disabled;
+  }
+}
+
+async function post(path, body) {
+  const r = await fetch(path, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  return r.json();
+}
+
+function buildReq(extra = {}) {
+  return {
+    code:   getCode(),
+    mode:   document.getElementById("sel-mode").value,
+    target: document.getElementById("sel-target").value,
+    ...extra
+  };
+}
+
+// ── run ──
+async function runCode() {
+  setBtns(true); setSpinner(true); setStatus("running…"); setTime(0);
+  try {
+    const res = await post("/run", buildReq());
+    setTime(res.time_ms);
+    const combined = [res.output, res.stderr].filter(Boolean).join("\n");
+    showOutput(combined || "(no output)", res.error ? "error" : "success");
+    setStatus(res.error ? "error" : "ok");
+  } catch(e) {
+    showOutput("Network error: " + e.message, "error");
+    setStatus("network error");
+  } finally {
+    setBtns(false); setSpinner(false);
+  }
+}
+
+// ── check ──
+async function checkCode() {
+  setBtns(true); setSpinner(true); setStatus("checking…"); setTime(0);
+  try {
+    const res = await post("/check", buildReq());
+    setTime(res.time_ms);
+    const combined = [res.output, res.stderr].filter(Boolean).join("\n");
+    showOutput(combined || "No issues found.", res.error ? "error" : "success");
+    setStatus(res.error ? "check: errors" : "check: ok");
+  } catch(e) {
+    showOutput("Network error: " + e.message, "error");
+    setStatus("network error");
+  } finally {
+    setBtns(false); setSpinner(false);
+  }
+}
+
+// ── fmt ──
+async function fmtCode() {
+  setBtns(true); setSpinner(true); setStatus("formatting…");
+  try {
+    const res = await post("/fmt", { code: getCode() });
+    if (!res.error && res.output) {
+      setCode(res.output);
+      setStatus("formatted");
+    } else {
+      showOutput(res.stderr || "fmt error", "error");
+      setStatus("fmt error");
+    }
+  } catch(e) {
+    setStatus("network error");
+  } finally {
+    setBtns(false); setSpinner(false);
+  }
+}
+
+// ── share ──
+function shareCode() {
+  const encoded = btoa(encodeURIComponent(getCode()));
+  const url = location.origin + location.pathname + "#" + encoded;
+  navigator.clipboard.writeText(url).then(() => setStatus("URL copied to clipboard!"))
+    .catch(() => prompt("Copy this URL:", url));
+}
+
+// ── clear ──
+function clearOutput() {
+  showOutput("", "neutral");
+  document.getElementById("output-content").innerHTML = "<pre>(cleared)</pre>";
+  setStatus("ready"); setTime(0);
+}
+
+// ── wire buttons ──
+document.getElementById("btn-run").onclick   = runCode;
+document.getElementById("btn-check").onclick = checkCode;
+document.getElementById("btn-fmt").onclick   = fmtCode;
+document.getElementById("btn-share").onclick = shareCode;
+document.getElementById("btn-clear").onclick = clearOutput;
+
+// ── update editor status: char count ──
+view.dom.addEventListener("keyup", updateEditorStatus);
+function updateEditorStatus() {
+  const n = view.state.doc.length;
+  document.getElementById("editor-status").textContent = `${n} chars`;
+}
+updateEditorStatus();
+</script>
+</body>
+</html>

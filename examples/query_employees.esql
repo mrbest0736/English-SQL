@@ -1,0 +1,28 @@
+# query_employees.esql -- English-SQL SELECT/WHERE demonstration
+# Shows employees from a CSV file with simple filter conditions.
+# Demonstrates: schema declaration, show, where, count, group, set, print
+
+# Declare the expected schema so the compiler validates column names at
+# compile time.  Any show/count/group referencing employees.csv is checked.
+schema "employees.csv" expects name:text age:number department:text salary:number
+
+# Show every employee record
+show all rows from "employees.csv"
+
+# Show only employees older than 30
+show all rows from "employees.csv" where age is greater than 30
+
+# Show employees with a salary below 60000
+show all rows from "employees.csv" where salary is less than 60000
+
+# Show employees in the Engineering department
+show all rows from "employees.csv" where department is equal to "Engineering"
+
+# Count how many employees are above 40
+count rows from "employees.csv" where age is greater than 40
+
+# Group employees by department
+group rows from "employees.csv" by department
+
+# Confirm query run
+print "Query complete."

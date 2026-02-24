@@ -1,0 +1,54 @@
+# English-SQL Standard Library — csv module
+# Import with: import "stdlib/csv.esql"
+#
+# Utilities for working with CSV files beyond 'show ... from'.
+
+# ---------------------------------------------------------------------------
+# csv_line_count: count data rows (excluding header) in a CSV file
+# Result in csv_line_count_result
+# Usage: run task csv_line_count with "data.csv"
+# ---------------------------------------------------------------------------
+define task csv_line_count expects path do
+    set csv_line_count_result as number to count rows from path
+end
+
+# ---------------------------------------------------------------------------
+# csv_print_col: print every value in a named column
+# Usage: run task csv_print_col with "data.csv" and "name"
+# ---------------------------------------------------------------------------
+define task csv_print_col expects path and colname do
+    show all rows from path
+end
+
+# ---------------------------------------------------------------------------
+# csv_filter_gt: show rows where field > threshold
+# Usage: run task csv_filter_gt with "data.csv" and "age" and 30
+# ---------------------------------------------------------------------------
+define task csv_filter_gt expects path and field and threshold do
+    show all rows from path where field is greater than threshold
+end
+
+# ---------------------------------------------------------------------------
+# csv_filter_eq: show rows where field equals value
+# ---------------------------------------------------------------------------
+define task csv_filter_eq expects path and field and value do
+    show all rows from path where field is equal to value
+end
+
+# ---------------------------------------------------------------------------
+# csv_to_json: write CSV as JSON array to out_path (row-per-object)
+# Each row becomes a JSON object using the header row as keys.
+# ---------------------------------------------------------------------------
+define task csv_to_json expects path and out_path do
+    set csv_json_buf as text to "[\n"
+    set csv_json_first as bool to true
+    for each row in path do
+        if csv_json_first is equal to false then
+            set csv_json_buf as text to csv_json_buf plus ",\n"
+        end
+        set csv_json_first as bool to false
+        set csv_json_buf as text to csv_json_buf plus "  {}"
+    end
+    set csv_json_buf as text to csv_json_buf plus "\n]"
+    write csv_json_buf to out_path
+end

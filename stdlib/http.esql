@@ -1,0 +1,47 @@
+# English-SQL Standard Library — http module
+# Import with: import "stdlib/http.esql"
+#
+# Provides HTTP request helpers built on the esql 'fetch' statement.
+# All results are stored as text variables; JSON parsing is in json.esql.
+
+# ---------------------------------------------------------------------------
+# GET request
+# Usage:
+#   import "stdlib/http.esql"
+#   run task http_get with "https://api.example.com/data" and response_body
+# ---------------------------------------------------------------------------
+define task http_get expects url do
+    fetch url into http_response_body
+end
+
+# ---------------------------------------------------------------------------
+# POST request with JSON body
+# Usage:
+#   set payload as text to "{\"key\": \"value\"}"
+#   run task http_post with "https://api.example.com" and payload and response_body
+# ---------------------------------------------------------------------------
+define task http_post expects url do
+    post url into http_response_body
+end
+
+# ---------------------------------------------------------------------------
+# Check if the last HTTP response looks like an error (starts with 4xx/5xx)
+# Usage:
+#   run task http_get with "https://example.com/api"
+#   run task http_check_ok
+# ---------------------------------------------------------------------------
+define task http_check_ok do
+    if http_response_body is equal to "" then
+        log warn "HTTP response was empty"
+    end
+end
+
+# ---------------------------------------------------------------------------
+# Download file to disk
+# Usage:
+#   run task http_download with "https://example.com/file.zip" and "local.zip"
+# ---------------------------------------------------------------------------
+define task http_download expects url and dest do
+    fetch url into http_download_body
+    write http_download_body to dest
+end

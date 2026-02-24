@@ -1,0 +1,5 @@
+set name as text to "World"
+print "Hello, {name}!"
+
+set total as number to 1 plus 2 plus 3 plus 4 plus 5
+print "Sum: {total}"

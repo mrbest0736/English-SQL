@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    name: Build ${{ matrix.goos }}/${{ matrix.goarch }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+            suffix: ''
+          - goos: linux
+            goarch: arm64
+            suffix: ''
+          - goos: darwin
+            goarch: amd64
+            suffix: ''
+          - goos: darwin
+            goarch: arm64
+            suffix: ''
+          - goos: windows
+            goarch: amd64
+            suffix: .exe
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache: true
+
+      - name: Build binary
+        id: build
+        env:
+          GOOS:   ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: '0'
+        run: |
+          go build -ldflags="-s -w -X english-sql/src.Version=${{ github.ref_name }}" \
+            -o "english-sql-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.suffix }}" ./cmd
+          echo "binary=english-sql-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.suffix }}" >> $GITHUB_OUTPUT
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: english-sql-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: ${{ steps.build.outputs.binary }}
+
+  create-release:
+    name: Create GitHub Release
+    needs: build-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist/
+
+      - name: Generate release notes from CHANGELOG
+        id: notes
+        run: |
+          if [ -f CHANGELOG.md ]; then
+            awk "/^## ${{ github.ref_name }}/{found=1; next} found && /^## /{exit} found{print}" CHANGELOG.md > notes.txt
+          else
+            echo "Release ${{ github.ref_name }}" > notes.txt
+          fi
+          echo "notes_file=notes.txt" >> $GITHUB_OUTPUT
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: English-SQL ${{ github.ref_name }}
+          body_path: ${{ steps.notes.outputs.notes_file }}
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-rc') || contains(github.ref_name, '-beta') || contains(github.ref_name, '-alpha') }}
+          files: dist/**/*
+          generate_release_notes: true
+
+  publish-vscode:
+    name: Publish VS Code Extension
+    needs: create-release
+    runs-on: ubuntu-latest
+    if: "!contains(github.ref_name, '-rc') && !contains(github.ref_name, '-beta') && !contains(github.ref_name, '-alpha')"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install vsce
+        run: npm install -g @vscode/vsce
+      - name: Install extension dependencies
+        working-directory: vscode-esql
+        run: npm install
+      - name: Package extension
+        working-directory: vscode-esql
+        run: vsce package
+      - name: Publish to VS Code Marketplace
+        working-directory: vscode-esql
+        run: vsce publish --pat ${{ secrets.VSCE_PAT }}
+        continue-on-error: true   # don't fail the release if marketplace publish fails

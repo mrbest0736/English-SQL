@@ -1,0 +1,188 @@
+{
+  "name": "esql",
+  "displayName": "English-SQL",
+  "description": "Language support for English-SQL (.esql) — syntax highlighting, IntelliSense, and inline errors via the built-in LSP.",
+  "version": "0.1.0",
+  "publisher": "abest",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abest/english-sql"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Snippets"
+  ],
+  "keywords": [
+    "esql",
+    "english-sql",
+    "natural language",
+    "dsl"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "esql",
+        "aliases": [
+          "English-SQL",
+          "esql"
+        ],
+        "extensions": [
+          ".esql"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "esql",
+        "scopeName": "source.esql",
+        "path": "./syntaxes/esql.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "esql",
+        "path": "./snippets/esql.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "esql.runFile",
+        "title": "English-SQL: Run File",
+        "icon": "$(play)"
+      },
+      {
+        "command": "esql.checkFile",
+        "title": "English-SQL: Check File (no compile)",
+        "icon": "$(check)"
+      },
+      {
+        "command": "esql.formatFile",
+        "title": "English-SQL: Format File"
+      },
+      {
+        "command": "esql.showAST",
+        "title": "English-SQL: Show AST"
+      },
+      {
+        "command": "esql.openREPL",
+        "title": "English-SQL: Open REPL"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "esql.runFile",
+          "when": "resourceExtname == .esql",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "esql.runFile",
+          "when": "resourceExtname == .esql",
+          "group": "esql"
+        },
+        {
+          "command": "esql.checkFile",
+          "when": "resourceExtname == .esql",
+          "group": "esql"
+        },
+        {
+          "command": "esql.formatFile",
+          "when": "resourceExtname == .esql",
+          "group": "esql"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "English-SQL",
+      "properties": {
+        "esql.executablePath": {
+          "type": "string",
+          "default": "english-sql",
+          "description": "Path to the english-sql executable. Defaults to 'english-sql' (must be in PATH)."
+        },
+        "esql.mode": {
+          "type": "string",
+          "enum": [
+            "default",
+            "beginner",
+            "strict",
+            "advanced"
+          ],
+          "default": "default",
+          "description": "Compiler mode for diagnostics and error formatting."
+        },
+        "esql.target": {
+          "type": "string",
+          "enum": [
+            "c",
+            "cpp",
+            "rust",
+            "llvm",
+            "asm",
+            "wat"
+          ],
+          "default": "c",
+          "description": "Default compilation target."
+        },
+        "esql.optLevel": {
+          "type": "number",
+          "default": 2,
+          "minimum": 0,
+          "maximum": 3,
+          "description": "Optimization level (0-3)."
+        },
+        "esql.lsp.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable the Language Server Protocol server for diagnostics and hover."
+        },
+        "esql.lsp.trace": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "LSP trace level for debugging."
+        }
+      }
+    },
+    "themes": [],
+    "keybindings": [
+      {
+        "command": "esql.runFile",
+        "key": "ctrl+shift+r",
+        "mac": "cmd+shift+r",
+        "when": "editorTextFocus && resourceExtname == .esql"
+      },
+      {
+        "command": "esql.checkFile",
+        "key": "ctrl+shift+k",
+        "mac": "cmd+shift+k",
+        "when": "editorTextFocus && resourceExtname == .esql"
+      }
+    ]
+  },
+  "scripts": {
+    "package": "vsce package",
+    "install-deps": "npm install",
+    "lint": "eslint extension.js"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^6.1.4"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^2.22.0",
+    "eslint": "^10.0.2"
+  }
+}

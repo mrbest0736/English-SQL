@@ -1,0 +1,99 @@
+# English-SQL Standard Library — math module
+# Import with: import "stdlib/math.esql"
+#
+# Extended math utilities on top of the built-in round, sqrt, abs, floor,
+# ceil, min, max, power operators.
+
+define constant PI as number to 3.14159265358979
+
+define constant E as number to 2.71828182845905
+
+define constant TAU as number to 6.28318530717959
+
+# ---------------------------------------------------------------------------
+# clamp val between lo and hi
+# Usage: run task clamp with myVal and 0 and 100
+#        result is in math_clamp_result
+# ---------------------------------------------------------------------------
+define task clamp expects val and lo and hi do
+    set math_clamp_result as number to val
+    if val is less than lo then
+        set math_clamp_result as number to lo
+    end
+    if val is greater than hi then
+        set math_clamp_result as number to hi
+    end
+end
+
+# ---------------------------------------------------------------------------
+# sign of a number: result in math_sign_result (-1, 0, or 1)
+# ---------------------------------------------------------------------------
+define task sign expects val do
+    set math_sign_result as number to 0
+    if val is greater than 0 then
+        set math_sign_result as number to 1
+    end
+    if val is less than 0 then
+        set math_sign_result as number to -1
+    end
+end
+
+# ---------------------------------------------------------------------------
+# even / odd checks: result in math_is_even (true/false)
+# ---------------------------------------------------------------------------
+define task is_even expects n do
+    set math_mod as number to n modulo 2
+    if math_mod is equal to 0 then
+        set math_is_even as bool to true
+    else
+        set math_is_even as bool to false
+    end
+end
+
+define task is_odd expects n do
+    run task is_even with n
+    if math_is_even is equal to true then
+        set math_is_odd as bool to false
+    else
+        set math_is_odd as bool to true
+    end
+end
+
+# ---------------------------------------------------------------------------
+# hypotenuse: sqrt(a² + b²); result in math_hyp_result
+# ---------------------------------------------------------------------------
+define task hypotenuse expects a and b do
+    set math_a2 as number to power of a and a
+    set math_b2 as number to power of b and b
+    set math_sum as number to math_a2 plus math_b2
+    set math_hyp_result as number to sqrt of math_sum
+end
+
+# ---------------------------------------------------------------------------
+# percentage: (part / total) * 100; result in math_pct_result
+# ---------------------------------------------------------------------------
+define task percentage expects part and total do
+    set math_pct_result as number to part divided by total
+    set math_pct_result as number to math_pct_result multiplied by 100
+end
+
+# ---------------------------------------------------------------------------
+# average of two numbers; result in math_avg_result
+# ---------------------------------------------------------------------------
+define task average2 expects a and b do
+    set math_sum2 as number to a plus b
+    set math_avg_result as number to math_sum2 divided by 2
+end
+
+# ---------------------------------------------------------------------------
+# factorial (iterative); result in math_fact_result
+# Use for small n (≤ 20); larger values overflow double precision.
+# ---------------------------------------------------------------------------
+define task factorial expects n do
+    set math_fact_result as number to 1
+    set math_fact_i as number to 2
+    while math_fact_i is less than n plus 1 do
+        set math_fact_result as number to math_fact_result multiplied by math_fact_i
+        set math_fact_i as number to math_fact_i plus 1
+    end
+end

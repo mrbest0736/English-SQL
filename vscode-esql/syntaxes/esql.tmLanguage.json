@@ -1,0 +1,81 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "English-SQL",
+  "scopeName": "source.esql",
+  "fileTypes": ["esql"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#number" },
+    { "include": "#boolean" },
+    { "include": "#task-def" },
+    { "include": "#keywords-control" },
+    { "include": "#keywords-io" },
+    { "include": "#keywords-data" },
+    { "include": "#keywords-type" },
+    { "include": "#keywords-operator" },
+    { "include": "#keywords-special" },
+    { "include": "#identifier" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.number-sign.esql",
+      "match": "#.*$"
+    },
+    "string": {
+      "name": "string.quoted.double.esql",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.esql",
+          "match": "\\\\."
+        },
+        {
+          "name": "variable.other.interpolation.esql",
+          "match": "\\{[a-zA-Z_][a-zA-Z0-9_]*\\}"
+        }
+      ]
+    },
+    "number": {
+      "name": "constant.numeric.esql",
+      "match": "\\b[0-9]+(\\.[0-9]+)?\\b"
+    },
+    "boolean": {
+      "name": "constant.language.boolean.esql",
+      "match": "\\b(true|false)\\b"
+    },
+    "task-def": {
+      "name": "entity.name.function.esql",
+      "match": "(?<=\\btask\\s)[a-zA-Z_][a-zA-Z0-9_]*"
+    },
+    "keywords-control": {
+      "name": "keyword.control.esql",
+      "match": "\\b(if|else|end|do|done|then|repeat|times|while|for|each|in|match|when|try|catch|throw|return|parallel|concurrently)\\b"
+    },
+    "keywords-io": {
+      "name": "keyword.other.io.esql",
+      "match": "\\b(print|show|write|append|read|fetch|list|get|ask|log|debug)\\b"
+    },
+    "keywords-data": {
+      "name": "keyword.other.data.esql",
+      "match": "\\b(set|define|constant|copy|move|delete|create|compress|group|sort|join|count|limit|top|where|from|by|all|rows|files|directory|sorted|ascending|descending|schema|prepare|execute|run|call|task|import|module|via|allow|network|file|push|pop|remove|map|item|key|new|list|version|on|off)\\b"
+    },
+    "keywords-type": {
+      "name": "storage.type.esql",
+      "match": "\\b(as|number|text|float|bool|returns|expects)\\b"
+    },
+    "keywords-operator": {
+      "name": "keyword.operator.esql",
+      "match": "\\b(is|not|and|or|greater|less|than|equal|to|plus|minus|multiplied|divided|modulo|of|has|with)\\b"
+    },
+    "keywords-special": {
+      "name": "support.function.builtin.esql",
+      "match": "\\b(round|sqrt|abs|floor|ceil|min|max|power|length|upper|lower|trim|contains|starts|ends|replace|split|join|format|date|time|timestamp|random|hash|encode|decode)\\b"
+    },
+    "identifier": {
+      "name": "variable.other.esql",
+      "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b"
+    }
+  }
+}

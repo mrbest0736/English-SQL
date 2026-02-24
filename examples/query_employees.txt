@@ -1,0 +1,17 @@
+# query_employees.txt – English-SQL SELECT/WHERE demonstration
+# Shows employees from a CSV file with simple filter conditions.
+#
+# Expected CSV column headers: name,age,department,salary
+# Create the file first (or replace with your own path).
+
+# Show every employee record
+show all rows from "employees.csv"
+
+# Show only employees older than 30
+show all rows from "employees.csv" where age is greater than 30
+
+# Show employees with a salary below 60000
+show all rows from "employees.csv" where salary is less than 60000
+
+# Confirm query run
+print "Query complete."

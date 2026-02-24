@@ -1,0 +1,47 @@
+# English-SQL Standard Library — assert module
+# Import with: import "stdlib/assert.esql"
+#
+# Assertion helpers for unit tests and validation.
+
+# ---------------------------------------------------------------------------
+# assert_eq: fail if actual != expected
+# ---------------------------------------------------------------------------
+define task assert_eq expects actual and expected do
+    assert actual is equal to expected with "expected values to be equal"
+end
+
+# ---------------------------------------------------------------------------
+# assert_ne: fail if actual == expected
+# ---------------------------------------------------------------------------
+define task assert_ne expects actual and expected do
+    assert actual is not equal to expected with "expected values to differ"
+end
+
+# ---------------------------------------------------------------------------
+# assert_gt: fail if actual <= threshold
+# ---------------------------------------------------------------------------
+define task assert_gt expects actual and threshold do
+    assert actual is greater than threshold with "expected actual to be greater than threshold"
+end
+
+# ---------------------------------------------------------------------------
+# assert_lt: fail if actual >= threshold
+# ---------------------------------------------------------------------------
+define task assert_lt expects actual and threshold do
+    assert actual is less than threshold with "expected actual to be less than threshold"
+end
+
+# ---------------------------------------------------------------------------
+# assert_not_empty: fail if s is ""
+# ---------------------------------------------------------------------------
+define task assert_not_empty expects s do
+    assert s is not equal to "" with "expected non-empty string"
+end
+
+# ---------------------------------------------------------------------------
+# assert_in_range: fail if val < lo or val > hi
+# ---------------------------------------------------------------------------
+define task assert_in_range expects val and lo and hi do
+    assert val is greater than lo minus 1 with "value below range minimum"
+    assert val is less than hi plus 1 with "value above range maximum"
+end

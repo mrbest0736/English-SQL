@@ -1,0 +1,21 @@
+# file_ops.txt – classic file-operations demo for English-SQL
+# Demonstrates: create directory, copy, move, list, delete, print
+
+# Step 1: ensure the output directory exists
+create directory "output/"
+
+# Step 2: back up the README
+copy "README.md" to "output/README_backup.md"
+
+# Step 3: create a second copy then move it to a versioned name
+copy "README.md" to "output/README_tmp.md"
+move "output/README_tmp.md" to "output/README_v1.md"
+
+# Step 4: list what is now in the output directory
+list files in "output/"
+
+# Step 5: clean up the backup
+delete "output/README_backup.md"
+
+# Step 6: confirm
+print "File operations complete."

@@ -1,0 +1,128 @@
+# advanced_features.esql -- English-SQL advanced language features demo
+# Demonstrates: tasks, generics, concurrency, lists, maps, try/catch, modules
+
+# -----------------------------------------------------------------------
+# MODULE DECLARATION
+# -----------------------------------------------------------------------
+module "demo" version "1.0.0"
+
+# -----------------------------------------------------------------------
+# CAPABILITY DECLARATIONS
+# -----------------------------------------------------------------------
+allow network and filesystem
+
+# -----------------------------------------------------------------------
+# VARIABLES AND ARITHMETIC
+# -----------------------------------------------------------------------
+set total as number to 0
+set greeting as text to "Hello, English-SQL!"
+print greeting
+
+# -----------------------------------------------------------------------
+# CONDITIONALS
+# -----------------------------------------------------------------------
+set score as number to 85
+if score is greater than 90 then
+    print "Grade: A"
+else
+    if score is greater than 79 then
+        print "Grade: B"
+    else
+        print "Grade: C or below"
+    end
+end
+
+# -----------------------------------------------------------------------
+# LOOPS
+# -----------------------------------------------------------------------
+set counter as number to 1
+repeat 5 times do
+    set counter to counter plus 1
+end
+print "Counter after 5 iterations:"
+
+# Iterate over files in a directory
+for each file in "examples/" do
+    print "Found file"
+end
+
+# -----------------------------------------------------------------------
+# LISTS
+# -----------------------------------------------------------------------
+set fruits as list to new list
+push "apple" onto fruits
+push "banana" onto fruits
+push "cherry" onto fruits
+set first as text to get item 0 from fruits
+print first
+
+# -----------------------------------------------------------------------
+# MAPS
+# -----------------------------------------------------------------------
+set config as map to new map
+set key "host" in config to "localhost"
+set key "port" in config to "5432"
+set host as text to get key "host" from config
+print host
+
+# -----------------------------------------------------------------------
+# TASKS (FUNCTIONS)
+# -----------------------------------------------------------------------
+define task "greet" with text name returns text as
+    set msg as text to "Hello, " concat name
+    return msg
+end
+
+set result as text to run task "greet" with "World"
+print result
+
+# -----------------------------------------------------------------------
+# GENERIC TASK
+# -----------------------------------------------------------------------
+define task "echo value" [T] with T item returns text as
+    set out as text to "value=" concat item
+    return out
+end
+
+set n as number to 42
+run task "echo value"[number] with n
+
+# -----------------------------------------------------------------------
+# TRY / CATCH / THROW
+# -----------------------------------------------------------------------
+try
+    fetch "https://example.com/data.json" into "data.json"
+catch error as err
+    print "Network error - using cached data"
+    copy "cache/data.json" to "data.json"
+end
+
+# -----------------------------------------------------------------------
+# STRUCTURED CONCURRENCY
+# -----------------------------------------------------------------------
+concurrently with timeout 30 seconds
+    fetch "https://example.com/report1.csv" into "report1.csv"
+    and
+    fetch "https://example.com/report2.csv" into "report2.csv"
+done
+
+# -----------------------------------------------------------------------
+# STRING OPERATIONS
+# -----------------------------------------------------------------------
+set name as text to "english-sql"
+set upper_name as text to upper name
+print upper_name
+
+set length as number to length name
+print "Name length:"
+
+set sub as text to substr name 0 7
+print sub
+
+# -----------------------------------------------------------------------
+# WRITE AND APPEND
+# -----------------------------------------------------------------------
+write "Report generated." to "output/report.txt"
+append "Processing complete." to "output/report.txt"
+
+print "Advanced features demo complete."

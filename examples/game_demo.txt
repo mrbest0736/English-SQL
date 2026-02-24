@@ -1,0 +1,23 @@
+# game_demo.txt – event-driven English-SQL demonstration
+# Shows the "when … do …" statement for conditional / event dispatch.
+# In v1 the WHEN body always executes (event system stub);
+# it demonstrates the language's extensibility toward a rule-engine DSL.
+
+# Set up game asset directories
+create directory "game/"
+create directory "game/saves/"
+create directory "game/logs/"
+
+# "when the hero enters the castle" triggers an asset copy
+when "hero_enters_castle" do copy "assets/castle_theme.ogg" to "game/castle_theme.ogg"
+
+# "when the dragon attacks" log the event
+when "dragon_attacks" do print "⚔  Dragon attack event triggered!"
+
+# "when the game saves" copy the save file
+when "game_saved" do copy "game/current.sav" to "game/saves/autosave.sav"
+
+# Show the populated game directory
+list files in "game/"
+
+print "Game demo complete."
